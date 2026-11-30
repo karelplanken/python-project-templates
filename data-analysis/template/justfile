@@ -35,19 +35,37 @@ install-hooks:
 check-commit-msg file:
     uv run --frozen cz check --allow-abort --commit-msg-file "{{ file }}"
 
-# The first push to an empty remote holds the root commit, so prek sets no
-# FROM ref: then every commit reachable from the pushed ref is checked.
-# Outside a push, checks all of HEAD's history.
+# On a push: the pushed commits. The first push to an empty remote holds the
+# root commit, so prek sets no FROM ref: then every commit reachable from the
+# pushed ref is checked. Outside a push: origin/HEAD..HEAD, since commits
+# already on the remote (e.g. squash merges GitHub made) are past fixing
+# with a push; all of HEAD's history only without origin/HEAD. git creates
+# origin/HEAD on clone or the first fetch, or: git remote set-head origin --auto
 # Checks the messages of the commits being pushed (prek: pre-push).
 check-commits:
     #!/usr/bin/env bash
     set -euo pipefail
-    to="${PRE_COMMIT_TO_REF:-HEAD}"
-    if [ -n "${PRE_COMMIT_FROM_REF:-}" ]; then
-        uv run --frozen cz check --rev-range "$PRE_COMMIT_FROM_REF..$to"
-    else
-        uv run --frozen cz check --rev-range "$to"
+    if [ -n "${PRE_COMMIT_TO_REF:-}" ]; then
+        to="$PRE_COMMIT_TO_REF"
+        if [ -n "${PRE_COMMIT_FROM_REF:-}" ]; then
+            uv run --frozen cz check --rev-range "$PRE_COMMIT_FROM_REF..$to"
+        else
+            uv run --frozen cz check --rev-range "$to"
+        fi
+        exit 0
     fi
+    if git rev-parse -q --verify origin/HEAD >/dev/null; then
+        range="origin/HEAD..HEAD"
+    else
+        range="HEAD"
+    fi
+    # cz fails on an empty range ("No commit found"), e.g. on an up-to-date main.
+    if [ "$(git rev-list --count "$range")" -eq 0 ]; then
+        echo "No commits to check in $range."
+        exit 0
+    fi
+    echo "Checking $range"
+    uv run --frozen cz check --rev-range "$range"
 
 # Convention: <type>/<kebab-description> or
 # <type>/<issue-number>-<kebab-description>; `main` and tags are exempt.

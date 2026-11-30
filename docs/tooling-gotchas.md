@@ -167,9 +167,56 @@ templates. Checked on 2026-11-24 with ruff 0.16.5, mypy 2.3.1, prek
   `git log --follow -M40%` to follow the history past the move.
 - **Merge commits need `required_linear_history` off** in the ruleset,
   and "merge" in `allowed_merge_methods`.
-- **No hook checks merge or squash messages made on GitHub.** Set the
-  title and body yourself, e.g.
-  `gh pr merge N --merge --subject "..." --body-file msg.txt`.
+- **No hook checks merge or squash messages made on GitHub.** Local hooks
+  only see commits made locally, and a normal push only checks commits
+  the remote doesn't have yet, so a bad commit GitHub made on `main`
+  slips through (e.g. `initial setup (#1)`). With squash merging the PR
+  title becomes the commit subject, so PR titles must follow Conventional
+  Commits too. Under Settings → General → Pull Requests → "Allow squash
+  merging", set the default commit message to "Pull request title" (or
+  "Pull request title and description"); the API equivalent is
+  `squash_merge_commit_title=PR_TITLE`. GitHub's default, "Default
+  message" (`COMMIT_OR_PR_TITLE`), uses a single-commit PR's commit
+  message instead of the PR title. Or set the title and body yourself,
+  e.g. `gh pr merge N --squash --subject "..." --body-file msg.txt`.
+  Since `v2.4.1`, `just check-commits` outside a push checks
+  `origin/HEAD..HEAD` (all history only without `origin/HEAD`), so such a
+  commit doesn't fail it later. git creates `origin/HEAD` on clone and on
+  the first fetch, not on `git push -u`; `git remote set-head origin
+  --auto` creates it by hand.
+- **Fixing a bad commit message already on `main`, without changing any
+  files:** recreate that commit and every later one with the same trees
+  and authors, then force-push. This assumes linear history (squash
+  merges only), a commit that isn't the root one, and a local `main` equal
+  to `origin/main`:
+
+  ```bash
+  git fetch origin
+  old=$(git rev-parse origin/main)
+  git tag backup/main-before-reword "$old"      # way back, if needed
+  bad=<sha of the bad commit>
+  new=$(git rev-parse "$bad^")                  # its parent stays
+  for c in $(git rev-list --reverse "$bad^..$old"); do
+      if [ "$c" = "$bad" ]; then msg="chore: initial setup (#1)"
+      else msg=$(git log -1 --format=%B "$c"); fi
+      new=$(GIT_AUTHOR_NAME="$(git log -1 --format=%an "$c")" \
+            GIT_AUTHOR_EMAIL="$(git log -1 --format=%ae "$c")" \
+            GIT_AUTHOR_DATE="$(git log -1 --format=%aI "$c")" \
+            git commit-tree "$c^{tree}" -p "$new" -m "$msg")
+  done
+  git diff --stat "$old" "$new"                 # must print nothing
+  git update-ref refs/heads/main "$new" "$old"  # safe while main is checked out: same tree
+  git rebase --onto main "$old" <branch>        # for each local branch made after the bad commit
+  git push --force-with-lease=main:"$old" origin main
+  ```
+
+  The lease refuses the push if someone pushed to `main` meanwhile. The
+  recreated commits lose GitHub's "Verified" badge: GitHub signed the
+  originals, and your copies are unsigned (or signed by you). Branch
+  protection or a ruleset that blocks force-pushes to `main` refuses the
+  push; allow it (or a bypass for yourself) just for this. Clones made
+  before the rewrite need `git fetch` + `git reset --hard origin/main` on
+  `main`. Delete the backup tag once all is well.
 - **`gh pr create --editor`:** the first line of the file becomes the PR
   title, the rest the body.
 - **Rewording a pushed commit:** `git rebase -i` with "reword", then
