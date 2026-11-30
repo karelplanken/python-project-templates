@@ -68,7 +68,9 @@ check-commits:
     uv run --frozen cz check --rev-range "$range"
 
 # Convention: <type>/<kebab-description> or
-# <type>/<issue-number>-<kebab-description>; `main` and tags are exempt.
+# <type>/<issue-number>-<kebab-description>, type being a Conventional Commits
+# type, hotfix or release; `main` and tags are exempt. Skip it for one push
+# with: SKIP=check-branch-name git push
 # Outside a push, checks the current branch.
 # Checks the name of the branch being pushed (prek: pre-push).
 check-branch-name:
@@ -80,12 +82,13 @@ check-branch-name:
         *) exit 0 ;;  # a tag, or a detached HEAD outside a push
     esac
     [ "$branch" = main ] && exit 0
-    types='feat|fix|chore|docs|refactor|test|hotfix|release'
+    types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|hotfix|release'
     if [[ ! "$branch" =~ ^($types)/[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
         echo "Branch name '$branch' doesn't follow the convention:" >&2
         echo "  <type>/<kebab-description>  or  <type>/<issue-number>-<kebab-description>" >&2
         echo "  type: ${types//|/, }; lowercase, digits and hyphens only." >&2
         echo "Rename it with: git branch -m <new-name>" >&2
+        echo "Or skip this check once: SKIP=check-branch-name git push" >&2
         exit 1
     fi
 

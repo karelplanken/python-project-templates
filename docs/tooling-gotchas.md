@@ -33,7 +33,9 @@ templates. Checked on 2026-11-24 with ruff 0.16.5, mypy 2.3.1, prek
   hooks that fix files, like `ruff-format`: they would then rewrite files
   you didn't touch.
 - **`--no-verify` skips the hooks,** for `git commit` and `git push`
-  alike. There is no `--no-check`.
+  alike. There is no `--no-check`. To skip only some, list their ids in
+  `SKIP` (comma-separated), e.g. `SKIP=check-branch-name git push`; the
+  rest still run.
 - **Generated files that hooks check:** make the generator write the
   hook's format, rather than excluding the folder. For
   `pretty-format-json --indent=4 --no-ensure-ascii` (which sorts keys

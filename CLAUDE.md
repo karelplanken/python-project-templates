@@ -9,7 +9,7 @@ Format: `<type>/<short-kebab-description>`, or `<type>/<issue-number>-<short-keb
 - Lowercase, hyphens only, 3–5 words after the type.
 - Never use vague names (`fix/bug`, `feat/updates`) or personal names.
 
-Types: `feat` `fix` `chore` `docs` `refactor` `test` `hotfix` `release`
+Types: `feat` `fix` `docs` `style` `refactor` `perf` `test` `build` `ci` `chore` `revert` (the commit types below) and `hotfix` `release`. Generated projects enforce this on push (`check-branch-name`).
 
 Examples:
 - `feat/pico-imu-driver`
