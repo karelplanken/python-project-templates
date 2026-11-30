@@ -58,6 +58,12 @@ project_description:
   type: str
   help: One-line description
   default: ""
+  # It becomes the package docstring. One that starts with a quote can't
+  # pass both ruff's formatter (adds a space: """ "x) and its lint (D210).
+  validator: >-
+    {% if project_description.strip().startswith('"') %}
+    project_description can't start with a double quote; rephrase it.
+    {% endif %}
 
 project_keywords:
   type: str

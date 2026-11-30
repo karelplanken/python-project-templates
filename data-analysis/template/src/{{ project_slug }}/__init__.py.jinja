@@ -1,2 +1,14 @@
-{%- set doc = project_description + ('.' if project_description and not project_description.rstrip().endswith(('.', '!', '?')) else '') -%}
-"""{{ doc | replace('\\', '\\\\') | replace('"', '\\"') }}"""
+{#- The docstring always ends in . ! or ?, so neither a quote nor a backslash
+    can touch the closing quotes. An empty or blank description falls back to
+    a sentence of our own (empty: ruff D419; padded: D210). No escaping: \"
+    and \\ trip D301, so a backslash gets an r-docstring instead, and only
+    a literal triple quote, which would end the string, is replaced.
+    copier.yml rejects a description starting with a quote. -#}
+{%- set desc = project_description | trim -%}
+{%- if desc -%}
+{%- set doc = desc + ('.' if not desc.endswith(('.', '!', '?')) else '') -%}
+{%- else -%}
+{%- set doc = 'The ' ~ (project_name | trim) ~ ' package.' -%}
+{%- endif -%}
+{%- set doc = doc | replace('"""', "'''") -%}
+{{ 'r' if '\\' in doc else '' }}"""{{ doc }}"""
