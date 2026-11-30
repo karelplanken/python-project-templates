@@ -21,11 +21,55 @@ upgrade:
 
 # Git hooks -----------------------------------------------------------------------------
 
+# Needs a git repo with the first commit already on main: see "Git hooks" in
+# README.md. Fails rather than running `git init` itself.
 # Install prek's git hook shims (reads hook types from prek.toml).
-# Initializes a git repo first if this project isn't inside one yet.
 install-hooks:
-    git rev-parse --is-inside-work-tree >/dev/null 2>&1 || git init
+    @git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { \
+        echo 'error: not a git repository. Run `git init` and commit the generated' >&2; \
+        echo 'files on main first, then `just install-hooks`: see "Git hooks" in README.md.' >&2; \
+        exit 1; }
     uv run --frozen prek install
+
+# Checks a commit message against Conventional Commits (prek: commit-msg).
+check-commit-msg file:
+    uv run --frozen cz check --allow-abort --commit-msg-file "{{ file }}"
+
+# The first push to an empty remote holds the root commit, so prek sets no
+# FROM ref: then every commit reachable from the pushed ref is checked.
+# Outside a push, checks all of HEAD's history.
+# Checks the messages of the commits being pushed (prek: pre-push).
+check-commits:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    to="${PRE_COMMIT_TO_REF:-HEAD}"
+    if [ -n "${PRE_COMMIT_FROM_REF:-}" ]; then
+        uv run --frozen cz check --rev-range "$PRE_COMMIT_FROM_REF..$to"
+    else
+        uv run --frozen cz check --rev-range "$to"
+    fi
+
+# Convention: <type>/<kebab-description> or
+# <type>/<issue-number>-<kebab-description>; `main` and tags are exempt.
+# Outside a push, checks the current branch.
+# Checks the name of the branch being pushed (prek: pre-push).
+check-branch-name:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    ref="${PRE_COMMIT_REMOTE_BRANCH:-$(git symbolic-ref -q HEAD || true)}"
+    case "$ref" in
+        refs/heads/*) branch="${ref#refs/heads/}" ;;
+        *) exit 0 ;;  # a tag, or a detached HEAD outside a push
+    esac
+    [ "$branch" = main ] && exit 0
+    types='feat|fix|chore|docs|refactor|test|hotfix|release'
+    if [[ ! "$branch" =~ ^($types)/[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+        echo "Branch name '$branch' doesn't follow the convention:" >&2
+        echo "  <type>/<kebab-description>  or  <type>/<issue-number>-<kebab-description>" >&2
+        echo "  type: ${types//|/, }; lowercase, digits and hyphens only." >&2
+        echo "Rename it with: git branch -m <new-name>" >&2
+        exit 1
+    fi
 
 # Template ------------------------------------------------------------------------------
 

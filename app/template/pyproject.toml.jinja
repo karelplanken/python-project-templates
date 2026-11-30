@@ -13,11 +13,12 @@ dependencies = []
 {{ project_slug }} = "{{ project_slug }}.__main__:main"
 
 # Dev dependencies --------------------------------------------------------------------
-# codespell/complexipy/mypy/prek ship as PyPI wheels, so they live here.
+# codespell/commitizen/complexipy/mypy/prek ship as PyPI wheels, so they live here.
 # gitleaks is a standalone Go binary — install it separately, see README.
 [dependency-groups]
 dev = [
     "codespell",
+    "commitizen",
     "complexipy",
     "prek",
     "pytest",

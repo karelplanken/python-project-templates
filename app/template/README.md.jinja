@@ -44,15 +44,40 @@ picked a toolkit.
 
 ## Git hooks
 
-```
-git init              # optional — install-hooks runs it if this isn't a repo yet
-just install-hooks    # one-time: installs prek's git hook shims (see prek.toml)
+First time, right after generating the project:
+
+```bash
+just install                  # if you haven't yet
+git init -b main
+git add -A
+git commit -m "chore: generate project from template"
+just install-hooks            # installs prek's git hook shims (see prek.toml)
 ```
 
-Runs formatting, type checks, and complexity checks automatically before
-each commit, plus commit message / branch-name conventions (commitizen),
-generic file hygiene, spell checking, and secret scanning. Install this
-once per clone.
+Commit the generated files on `main` *before* installing the hooks: once
+they're installed, commits on `main` are blocked and all work happens on
+branches. In a fresh clone, only `just install` and `just install-hooks`
+are needed.
+
+Adding a remote, now or later, is the same either way; the first push of
+`main` to an empty remote passes the hooks:
+
+```bash
+git remote add origin <url>
+git push -u origin main
+```
+
+Or, with the GitHub CLI installed: `gh repo create --source . --push`.
+
+The hooks run formatting, type checks, complexity checks, generic file
+hygiene, spell checking and secret scanning before each commit; commit
+messages are checked against [Conventional Commits](https://www.conventionalcommits.org/)
+(commitizen) as you commit, and again for every pushed commit. On push,
+the branch name is checked too: `<type>/<kebab-description>` or
+`<type>/<issue-number>-<kebab-description>`, with type one of `feat`
+`fix` `chore` `docs` `refactor` `test` `hotfix` `release`, lowercase,
+digits and hyphens only (e.g. `feat/csv-export`, `fix/12-empty-input`).
+`main` is exempt.
 
 ## Dev commands
 
