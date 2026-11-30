@@ -70,6 +70,10 @@ Install these once, system-wide, before using any template:
 - **[`prek`](https://github.com/j178/prek)** — no separate install needed.
   It's a dev dependency of every generated project, so `just install`
   (`uv sync`) pulls it into that project's own venv automatically.
+- **[`gh`](https://cli.github.com/)** (optional) — the GitHub CLI.
+  Convenient for creating a project's remote (`gh repo create --source .
+  --push`) and its pull requests, but nothing here requires it: a plain
+  `git remote add` + `git push` works the same, on any git host.
 
 ## Using a template
 
@@ -89,11 +93,20 @@ then generate the project. From there:
 
 ```bash
 cd my-new-lib
-just install         # uv sync — pulls in ruff, mypy, complexipy, codespell, pytest, prek
-git init              # optional — install-hooks runs it if this isn't a repo yet
+just install          # uv sync — pulls in ruff, mypy, complexipy, codespell, commitizen, pytest, prek
+git init -b main
+git add -A
+git commit -m "chore: generate project from template"
 just install-hooks    # one-time: wires up prek's git hooks
 just check            # format + types + complexity + spelling + version-sync + tests
 ```
+
+Commit the generated files on `main` before installing the hooks: from
+then on, the hooks block commits on `main`, so all work happens on
+branches. To add a remote, now or later, create an empty repo on your git
+host, then `git remote add origin <url>` and `git push -u origin main`
+(or `gh repo create --source . --push`). The first push to an empty
+remote passes the hooks, so `--no-verify` is never needed.
 
 Each generated project's own `README.md` documents its specific dev
 commands, git hook behavior, and (for `app/`/`web-app/`/`scripts/`) the

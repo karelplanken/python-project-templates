@@ -143,6 +143,22 @@ templates. Checked on 2026-11-24 with ruff 0.16.5, mypy 2.3.1, prek
 
 ## git and GitHub
 
+- **The first push to an empty remote holds the root commit,** and prek
+  (like pre-commit) then leaves `PRE_COMMIT_FROM_REF` unset; only
+  `PRE_COMMIT_TO_REF` is set. commitizen's own `commitizen-branch` hook
+  passes `"$PRE_COMMIT_FROM_REF..$PRE_COMMIT_TO_REF"` as its range, so it
+  fails with "No commit found with range" and the push needs
+  `--no-verify`. `no-commit-to-branch` without `stages` made it worse: via
+  `default_stages` it also ran on pre-push and blocked pushing `main`,
+  which is exactly that first push. Since `v2.4.0` the templates run
+  `no-commit-to-branch` on pre-commit only, and check pushed commits with
+  a local hook (`just check-commits`) that checks all history reachable
+  from the pushed ref when there's no FROM ref. To try a push without a
+  host, use a local `git init --bare` repo as the remote.
+- **A push that brings no new commits runs no pre-push hooks at all:** a
+  tag on a pushed commit, a branch deletion, or a new branch that points
+  at commits the remote already has. So `check-branch-name` can't stop a
+  badly named branch created at `main` and pushed before its first commit.
 - **Git doesn't record renames; it detects them,** by default at ≥50%
   similarity. If a file is moved *and* heavily changed on a branch, a
   squash merge puts both in one commit, which then looks like a delete

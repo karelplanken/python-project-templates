@@ -10,11 +10,12 @@ keywords = {{ project_keywords.split(',') | map('trim') | reject('equalto', '') 
 dependencies = []
 
 # Dev dependencies --------------------------------------------------------------------
-# codespell/complexipy/mypy/prek ship as PyPI wheels, so they live here.
+# codespell/commitizen/complexipy/mypy/prek ship as PyPI wheels, so they live here.
 # gitleaks is a standalone Go binary — install it separately, see README.
 [dependency-groups]
 dev = [
     "codespell",
+    "commitizen",
     "complexipy",
     "nbstripout",
     "prek",
