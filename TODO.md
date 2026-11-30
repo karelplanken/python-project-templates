@@ -82,6 +82,16 @@
   This was decided against once before, for a reason nobody recorded —
   write the reason down this time, whichever way it goes.
 
+- **Check PR titles server-side, once the template gets CI.** With
+  squash merges the PR title becomes the commit subject on `main`, and no
+  local hook ever sees it (see "No hook checks merge or squash messages"
+  in docs/tooling-gotchas.md). Add a PR-title check to the generated
+  projects' CI, e.g. a semantic-PR-title GitHub Action
+  (`amannn/action-semantic-pull-request`), as a required status check,
+  so a non-conventional title can't be merged. The
+  "Pull request title" squash default (README "Git hooks") then
+  guarantees the checked title is what lands on `main`.
+
 - **Consider a MicroPython template, probably separate from this repo.**
   Every MicroPython project needs the same setup to get type checking and
   editor completion for code that runs on a board: the board's stubs as a
