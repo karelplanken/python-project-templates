@@ -82,6 +82,49 @@
   This was decided against once before, for a reason nobody recorded —
   write the reason down this time, whichever way it goes.
 
+- **Test the git hooks end to end, automatically.** The pre-push
+  behaviour from `v2.4.0`–`v2.4.3` was only checked by hand: render a
+  project, `just install`, commit on `main`, `just install-hooks`, then
+  push to a local `git init --bare` repo. Nothing catches a regression.
+  Turn those runs into a pytest module that covers:
+  - the first push of `main` to an empty remote passes (root commit, no
+    `PRE_COMMIT_FROM_REF`)
+  - a valid branch pushes, and a badly named one is rejected
+  - a bad message committed with `--no-verify` is caught on push
+  - `SKIP=check-branch-name` skips only that hook
+  - `just check-commits` outside a push, with and without `origin/HEAD`,
+    including an old bad commit already on `origin/main`
+  - `just install-hooks` outside a git repo fails with its message
+
+  It needs `uv sync` in the rendered project (network, slow) and the
+  `gitleaks` binary, so mark it (e.g. `@pytest.mark.slow`) and keep it
+  out of the default run, or render once per module and share the venv.
+  One shape is enough for the hooks themselves; `check_shared_drift.py`
+  keeps the other shapes identical.
+
+- **Bring this repo's own `prek.toml` in line with the templates.** It
+  still uses commitizen's remote hooks (`commitizen`, `commitizen-branch`
+  at `rev = "v4.13.10"`) and runs `no-commit-to-branch` on pre-push too,
+  the setup `v2.4.0` replaced in the generated projects. It can't hit the
+  empty-remote bug (its remote exists), but the two setups now differ:
+  move to the local `check-commit-msg`/`check-commits`/`check-branch-name`
+  hooks and recipes, add `commitizen` to the dev group here, and set
+  `no-commit-to-branch` to `stages = ["pre-commit"]`.
+
+- **Give the generated projects CI.** Local hooks can't cover what
+  happens on GitHub: a push with no new commits runs no pre-push hook at
+  all (a branch created at an already-pushed commit goes unchecked), and
+  `--no-verify` skips everything. A workflow on pull requests that runs
+  `just check` (or `check-no-test` plus tests), `just check-commits`
+  over the PR's commits and `just check-branch-name` on the head branch
+  closes those gaps server-side. CI checks out a detached HEAD, so pass
+  what prek would set: `PRE_COMMIT_FROM_REF`/`PRE_COMMIT_TO_REF` as the
+  PR's base and head SHAs, `PRE_COMMIT_REMOTE_BRANCH=refs/heads/<head
+  branch>` (without it `check-branch-name` exits 0 on a detached HEAD
+  and checks nothing). Optional per project (copier question),
+  since not every project lives on GitHub. Prerequisite for the next
+  entry.
+
 - **Check PR titles server-side, once the template gets CI.** With
   squash merges the PR title becomes the commit subject on `main`, and no
   local hook ever sees it (see "No hook checks merge or squash messages"
