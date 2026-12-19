@@ -1,47 +1,5 @@
 # TODO
 
-- **Bring every project in `~/python-projects/` onto a template.** The
-  goal: all projects are based on one of the shapes and take template
-  changes with `copier update`. Do this before the betterleaks migration
-  below, so that migration can reach them with `copier update` instead of
-  by hand. How to link and update is in README.md ("Linking an older
-  project", "Updating a project"). Expect repair work in each project after
-  the first update: since `v2.0.0` ruff selects `ALL`. Commit the update
-  and the fixes separately.
-
-  State as of 2026-11-15 (from scanning for `.copier-answers.yml`):
-  - **Linked and updated:** pourbaix (`app`, `v2.1.0` since
-    2026-11-24). Its own open work is in pourbaix's `BACKLOG.md`.
-  - **Answers file, not linked yet:** analyze-pptx and simple-odmr.
-    Relative `_src_path: python-project-templates/scripts/`, no `_commit`
-    and no `project_shape`. Set `_src_path:
-    gh:karelplanken/python-project-templates`, `_commit: v1.0.0` and
-    `project_shape: scripts`.
-  - **Linked, but to the local folder:** snippets and var-py
-    (`_commit: v1.0.0`, shape `scripts`, relative `_src_path` to this
-    repo on disk). Switch `_src_path` to the `gh:` URL like the others,
-    then update.
-  - **No answers file:** algos, beginners-data-workshop, canvas-publisher,
-    cegc-dshbrd, fcc-coding-challenges, fcc-dcc-tool, grade-pipeline,
-    ollama-python-lab, oop-irv-kalb, practical-data-analysis-python,
-    real-python (no `pyproject.toml` either), sqla-cc. For each, decide:
-    which shape fits, then migrate with `copier copy` as pourbaix was
-    (or write an answers file by hand and link it), or leave it alone
-    (e.g. course material or archived work).
-  - **fcc-coding-challenges only** (not the template): when it's migrated,
-    add this to its own `pyproject.toml`:
-    ```toml
-    # fail_under is a starting point, not a mandate — adjust per project.
-    # Each challenge file ends with an `if __name__ == '__main__':` debugging block
-    # that the tests never run; exclude it so it doesn't count against coverage.
-    # (Dots in the pattern are regex wildcards, matching either quote style.)
-    [tool.coverage.report]
-    fail_under = 70
-    exclude_also = [
-        'if __name__ == .__main__.:',
-    ]
-    ```
-
 - **Migrate gitleaks → betterleaks, prek-only (after betterleaks v2.0.0
   stable).** Still waiting: `v2.0.0-rc.11` came out on 2026-11-24. Start
   from a fresh branch off `main` (the old `feat/migrate-to-betterleaks`
@@ -61,11 +19,8 @@
     install snippets and the copier `gitleaks_version` question. Templates
     ship a known-good `rev` that's updated with `prek autoupdate`; make sure
     it doesn't pick an rc tag.
-  - Release it as a new tag, then bring existing projects along: with
-    `copier update` for those linked by then, by hand for the rest. The
-    inventory in "Bring every project onto a template" says which
-    is which. Then uninstall
-    `/usr/local/bin/gitleaks`.
+  - Release it as a new tag, then run `copier update` in pourbaix and
+    histogram-plotting. Then uninstall `/usr/local/bin/gitleaks`.
 
 - **Choose an automatic versioning tool.** Derive the SemVer bump,
   changelog and tag from Conventional Commit history
@@ -81,6 +36,34 @@
   later via `copier update` without `--skip-answered`).
   This was decided against once before, for a reason nobody recorded —
   write the reason down this time, whichever way it goes.
+
+- **Link two more projects to the template, after betterleaks and
+  automatic versioning are done.** Decided 2026-12-19: not every project
+  goes onto a template. The rest of the GitHub repos stay as they are
+  (ollama-python-lab and algos were deleted). Linked already: pourbaix
+  (`app`, `v2.2.1`) and histogram-plotting (`data-analysis`, `v2.4.3`).
+  Still to link: practical-data-analysis-python and fcc-coding-challenges.
+  Link them only once this repo has betterleaks and an automatic
+  versioning tool. `copier copy` on that tag then gives them the final
+  setup in one go, with no second round of repairs. How to link and
+  update is in README.md ("Linking an older project", "Updating a
+  project"). Expect repair work in each project after linking, since
+  ruff selects `ALL` since `v2.0.0`. Commit the update and the fixes
+  separately.
+  - **fcc-coding-challenges only** (not the template): when it's migrated,
+    add this to its own `pyproject.toml`:
+    ```toml
+    # fail_under is a starting point, not a mandate — adjust per project.
+    # Each challenge file ends with an `if __name__ == '__main__':` debugging block
+    # that the tests never run; exclude it so it doesn't count against coverage.
+    # (Dots in the pattern are regex wildcards, matching either quote style.)
+    [tool.coverage.report]
+    fail_under = 70
+    exclude_also = [
+        'if __name__ == .__main__.:',
+    ]
+    ```
+
 
 - **Test the git hooks end to end, automatically.** The pre-push
   behaviour from `v2.4.0`–`v2.4.3` was only checked by hand: render a
