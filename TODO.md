@@ -1,9 +1,16 @@
 # TODO
 
-- **Uninstall the system gitleaks once both projects are on `v3.0.0`.**
-  After `copier update` in pourbaix and histogram-plotting, nothing runs
-  `/usr/local/bin/gitleaks` anymore (betterleaks is built by prek):
-  `sudo rm /usr/local/bin/gitleaks`.
+- **Keep the system gitleaks until no project uses it.** pourbaix and
+  histogram-plotting are on `v3.0.0` (betterleaks, built by prek), but
+  six projects outside the template still call `/usr/local/bin/gitleaks`:
+  var-py, fcc-coding-challenges, analyze-pptx, fcc-dcc-tool, snippets and
+  simple-odmr. Their `check-versions-sync` hook runs `gitleaks version` on
+  every commit and their `just check-secrets` calls the binary, so
+  removing it breaks committing there. fcc-coding-challenges drops it
+  once it's linked to the template; the others aren't migrated. Only
+  when none of them is still worked on: `sudo rm /usr/local/bin/gitleaks`.
+  There's no system Go to remove: prek keeps its own toolchain in
+  `~/.cache/prek/tools/go`, needed only to build hooks, not to run them.
 
 - **Choose an automatic versioning tool.** Derive the SemVer bump,
   changelog and tag from Conventional Commit history
