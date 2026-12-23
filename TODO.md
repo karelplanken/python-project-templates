@@ -1,26 +1,9 @@
 # TODO
 
-- **Migrate gitleaks → betterleaks, prek-only (after betterleaks v2.0.0
-  stable).** Still waiting: `v2.0.0-rc.11` came out on 2026-11-24. Start
-  from a fresh branch off `main` (the old `feat/migrate-to-betterleaks`
-  branch only held TODO commits and was renamed). Gitleaks is
-  security-patch only; its author moved to
-  [betterleaks](https://github.com/betterleaks/betterleaks). Covers the root
-  config, all six shapes and `tests/test_check_shared_drift.py`:
-  - Let prek's `language: golang` hook build the pinned `rev`, and stop
-    installing the binary system-wide. `just check-secrets` →
-    `prek run betterleaks`.
-  - Full-history scan: a second entry for the same hook in the same repo
-    block, with `alias = "betterleaks-history"`, `stages = ["manual"]`,
-    `always_run = true` (without it prek skips the hook with "no files to
-    check") and an `entry` that drops `--staged`. Check the flags against the
-    v2 CLI. Tested working with gitleaks on prek 0.5.0.
-  - Drop `check-versions-sync` (justfile recipe + prek hook), the README
-    install snippets and the copier `gitleaks_version` question. Templates
-    ship a known-good `rev` that's updated with `prek autoupdate`; make sure
-    it doesn't pick an rc tag.
-  - Release it as a new tag, then run `copier update` in pourbaix and
-    histogram-plotting. Then uninstall `/usr/local/bin/gitleaks`.
+- **Uninstall the system gitleaks once both projects are on `v3.0.0`.**
+  After `copier update` in pourbaix and histogram-plotting, nothing runs
+  `/usr/local/bin/gitleaks` anymore (betterleaks is built by prek):
+  `sudo rm /usr/local/bin/gitleaks`.
 
 - **Choose an automatic versioning tool.** Derive the SemVer bump,
   changelog and tag from Conventional Commit history
@@ -79,9 +62,10 @@
     including an old bad commit already on `origin/main`
   - `just install-hooks` outside a git repo fails with its message
 
-  It needs `uv sync` in the rendered project (network, slow) and the
-  `gitleaks` binary, so mark it (e.g. `@pytest.mark.slow`) and keep it
-  out of the default run, or render once per module and share the venv.
+  It needs `uv sync` in the rendered project and prek's first build of
+  betterleaks (network, slow), so mark it (e.g. `@pytest.mark.slow`) and
+  keep it out of the default run, or render once per module and share the
+  venv.
   One shape is enough for the hooks themselves; `check_shared_drift.py`
   keeps the other shapes identical.
 

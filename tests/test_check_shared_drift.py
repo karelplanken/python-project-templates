@@ -53,9 +53,9 @@ def test_parse_prek_local_hooks_only_keeps_system_language_hooks() -> None:
     """Only `[[repos.hooks]]` blocks with language = "system" are returned."""
     text = (
         '[[repos]]\n'
-        'repo = "https://github.com/gitleaks/gitleaks"\n'
-        'rev = "v8.30.1"\n'
-        'hooks = [{ id = "gitleaks" }]\n'
+        'repo = "https://github.com/betterleaks/betterleaks"\n'
+        'rev = "v2.0.3"\n'
+        'hooks = [{ id = "betterleaks" }]\n'
         '\n'
         '[[repos]]\n'
         'repo = "local"\n'
@@ -76,7 +76,7 @@ def test_parse_prek_local_hooks_only_keeps_system_language_hooks() -> None:
         'check-types': 'just check-types',
         'check-spelling': 'just check-spelling',
     }
-    assert 'gitleaks' not in hooks
+    assert 'betterleaks' not in hooks
 
 
 # parse_toml_sections ---------------------------------------------------------

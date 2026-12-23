@@ -82,18 +82,6 @@ python_version:
 author_name:
   type: str
 
-gitleaks_version:
-  type: str
-  help: "gitleaks version — pins both the prek hook rev and the README install snippet"
-  default: "8.30.1"
-  validator: >-
-    {% set segments = gitleaks_version.split('.') %}
-    {% set ns = namespace(ok=true) %}
-    {% for segment in segments %}{% if not segment.isdigit() %}{% set ns.ok = false %}{% endif %}{% endfor %}
-    {% if not ns.ok %}
-    gitleaks_version must be digits separated by dots (e.g. 8.30.1).
-    {% endif %}
-
 license_year:
   type: str
   help: "Copyright year for LICENSE"

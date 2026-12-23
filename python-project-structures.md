@@ -6,7 +6,7 @@ of non-code assets the project carries.
 
 Shared across all templates regardless of shape: `uv`, Ruff (extending
 `~/.dev-tools/ruff.toml`, not duplicating it), mypy `--strict`, pytest +
-coverage gate, justfile, codespell, gitleaks. Only directory shape and
+coverage gate, justfile, codespell, betterleaks. Only directory shape and
 `pyproject.toml` target change between templates.
 
 ---

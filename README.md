@@ -57,19 +57,13 @@ Install these once, system-wide, before using any template:
   ```bash
   uv tool install rust-just
   ```
-- **[`gitleaks`](https://github.com/gitleaks/gitleaks)** — the secret-scanning
-  binary each generated project pins (in `prek.toml`) and checks against.
-  It's a standalone Go binary, not something `uv sync` installs:
-  ```bash
-  GITLEAKS_VERSION=<version>   # match what you'll pin at generation time
-  curl -sSL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-  tar xzf gitleaks.tar.gz gitleaks
-  sudo mv gitleaks /usr/local/bin/
-  rm gitleaks.tar.gz
-  ```
 - **[`prek`](https://github.com/j178/prek)** — no separate install needed.
   It's a dev dependency of every generated project, so `just install`
-  (`uv sync`) pulls it into that project's own venv automatically.
+  (`uv sync`) pulls it into that project's own venv automatically. prek
+  also builds the secret scanner,
+  [`betterleaks`](https://github.com/betterleaks/betterleaks), from the
+  `rev` in `prek.toml` the first time its hook runs (downloading Go if
+  needed), so that needs no install either.
 - **[`gh`](https://cli.github.com/)** (optional) — the GitHub CLI.
   Convenient for creating a project's remote (`gh repo create --source .
   --push`) and its pull requests, but nothing here requires it: a plain
@@ -87,8 +81,7 @@ filter for the answers file) that Copier treats as needing explicit trust,
 which is fine for a template you wrote yourself.
 
 Copier will then prompt for `project_name`, `project_slug`, a description,
-optional keywords, your Python version, author name, the `gitleaks` version
-to pin, and a copyright year (plus a notebook runtime for `data-analysis`) —
+optional keywords, your Python version, author name and a copyright year (plus a notebook runtime for `data-analysis`) —
 then generate the project. From there:
 
 ```bash
@@ -98,7 +91,7 @@ git init -b main
 git add -A
 git commit -m "chore: generate project from template"
 just install-hooks    # one-time: wires up prek's git hooks
-just check            # format + types + complexity + spelling + version-sync + tests
+just check            # format + types + complexity + spelling + tests
 ```
 
 Commit the generated files on `main` before installing the hooks: from
@@ -171,21 +164,23 @@ environments and dependencies, [Ruff](https://docs.astral.sh/ruff/) for
 linting and formatting, `mypy --strict` for type checking,
 [`complexipy`](https://github.com/rohaquinlop/complexipy) for cognitive
 complexity limits, `pytest` + coverage, [`codespell`](https://github.com/codespell-project/codespell)
-for spell checking, [`gitleaks`](https://github.com/gitleaks/gitleaks) for
+for spell checking, [`betterleaks`](https://github.com/betterleaks/betterleaks) for
 secret scanning, and [`prek`](https://github.com/j178/prek) (a Rust
 `pre-commit` reimplementation) for git hooks — all driven through one
 `justfile` per project, so the commands you run locally are exactly what
 the git hooks run too.
 
-One recurring design decision worth knowing: a tool's version only needs
-active drift-checking (`just check-versions-sync`) when it's pinned in two
-independently-edited places. Everything installed into the project's own
-venv (`ruff`, `mypy`, `complexipy`, `codespell`, `pytest`, `prek` itself)
-has exactly one pin — `pyproject.toml` — so `uv sync` keeps it correct by
-construction. `gitleaks` is the one exception: a standalone Go binary
-outside the venv, pinned separately in `prek.toml` and each README's
-install snippet, which is why it's the only tool `check-versions-sync`
-actually checks.
+One recurring design decision worth knowing: every tool has exactly one
+version pin, so there's nothing to keep in sync by hand. Everything
+installed into the project's own venv (`ruff`, `mypy`, `complexipy`,
+`codespell`, `pytest`, `prek` itself) is pinned in `pyproject.toml` (and
+`uv.lock`), so `uv sync` keeps it correct by construction. `betterleaks`
+is a Go program rather than a Python package, so its pin is the hook's
+`rev` in `prek.toml` instead: prek builds that exact version into its
+cache, and nothing gets installed system-wide. (Until `v3.0.0` this was
+`gitleaks`, installed as a system binary and pinned a second time in
+`prek.toml`, which needed a `check-versions-sync` recipe to catch the
+two drifting apart.)
 
 Known pitfalls with this stack (prek hook stages, ruff under `ALL`, mypy
 and Pylance, mocks, git renames, the `uv_build` pin) are collected in

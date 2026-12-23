@@ -29,17 +29,11 @@ what goes inside a unit, since that varies by use case. Two known flavors:
 just install
 ```
 
-`codespell` and `prek` install via `just install`. `gitleaks` is a
-standalone binary, install separately, pinned to match `prek.toml`:
-
-```bash
-GITLEAKS_VERSION={{ gitleaks_version }}
-curl -sSL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-tar xzf gitleaks.tar.gz gitleaks
-sudo mv gitleaks /usr/local/bin/
-rm gitleaks.tar.gz
-gitleaks version
-```
+`codespell` and `prek` install via `just install`. The secret scanner,
+[`betterleaks`](https://github.com/betterleaks/betterleaks), needs no
+install: prek builds it from the `rev` pinned in `prek.toml` the first
+time its hook runs (downloading Go too if you don't have it), and keeps
+it in its cache for every project on that `rev`.
 
 If you use VS Code, install the Python extension alongside the Ruff extension — otherwise Ruff-in-editor can silently fall back to a PATH/bundled binary instead of the `uv.lock`-pinned one in your venv.
 
@@ -107,10 +101,10 @@ just check-format     # ruff format --check (non-mutating)
 just check-types      # mypy
 just check-complexity # complexipy
 just check-spelling      # codespell
-just check-secrets       # gitleaks, staged changes only — run before committing
-just check-versions-sync # gitleaks pin in prek.toml vs. installed binary
+just check-secrets       # betterleaks, staged changes only — run before committing
+just check-secrets-history # betterleaks, every commit in the git history
 just test                # pytest + coverage
-just check               # format + types + complexity + spelling + version-sync + test bundle
+just check               # format + types + complexity + spelling + test bundle
 ```
 
 `check-secrets` is deliberately not part of the `just check` bundle — it
@@ -119,8 +113,7 @@ only makes sense once something's staged. Run it (or rely on the
 
 `codespell`, like `ruff`/`mypy`/`complexipy`, is a venv dependency — its
 pre-commit hook just runs `just check-spelling`, so there's a single pin
-(`pyproject.toml`) and nothing to drift. `gitleaks` is a standalone binary
-outside the venv, pinned separately in `prek.toml` and the README install
-snippet above; `just check-versions-sync` (also wired in as a prek hook)
-checks the installed binary against that pin so the two can't silently
-drift apart.
+(`pyproject.toml`) and nothing to drift. `betterleaks` isn't a Python
+package, but it has a single pin too: its `rev` in `prek.toml`, which
+prek builds it from. Bump it with `prek autoupdate`, and check that it
+picked a release rather than a pre-release (`-rc`) tag.
