@@ -11,7 +11,7 @@ authors = [{ name = "Karel Planken", email = "kplanken@gmail.com" }]
 dependencies = []
 
 # Dev dependencies --------------------------------------------------------------------
-# gitleaks is a standalone Go binary — install it separately, see README.
+# betterleaks isn't a dev dependency: prek builds it from its rev in prek.toml.
 [dependency-groups]
 dev = [
     "codespell",

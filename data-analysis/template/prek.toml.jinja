@@ -25,11 +25,22 @@ hooks = [
   { id = "pretty-format-json", args = ["--autofix", "--indent=4", "--no-ensure-ascii"], stages = ["pre-commit"], exclude = "\\.ipynb$" },
 ]
 
-# Secret scanning — rev kept in sync with the install snippet in README.md
+# Secret scanning. prek builds betterleaks from this rev (`language: golang`,
+# downloading Go itself if needed) into its shared cache, so this rev is the
+# only pin and there's no binary to install. Bump it with `prek autoupdate`,
+# and check it didn't pick a pre-release (`-rc`) tag.
+# `betterleaks` scans the staged diff, on pre-commit only: nothing is staged
+# at pre-push, so it would check nothing there.
+# `betterleaks-history` scans every commit, on request only
+# (`just check-secrets-history`). It needs `always_run`, or prek skips it
+# with "no files to check".
 [[repos]]
-repo = "https://github.com/gitleaks/gitleaks"
-rev = "v{{ gitleaks_version }}"
-hooks = [{ id = "gitleaks" }]
+repo = "https://github.com/betterleaks/betterleaks"
+rev = "v2.0.3"
+hooks = [
+  { id = "betterleaks", stages = ["pre-commit"] },
+  { id = "betterleaks", alias = "betterleaks-history", name = "Detect hardcoded secrets in git history", entry = "betterleaks git --redact", stages = ["manual"], always_run = true },
+]
 
 # Local project hooks (delegated to justfile) ---------------------------------
 [[repos]]
@@ -140,13 +151,3 @@ entry = "just check-notebooks"
 language = "system"
 types = ["jupyter"]
 stages = ["pre-push"]
-
-# Catches drift between this file's gitleaks pin and what's actually
-# installed (gitleaks isn't a venv dependency, so this is its only check).
-[[repos.hooks]]
-id = "check-versions-sync"
-name = "check-versions-sync"
-entry = "just check-versions-sync"
-language = "system"
-always_run = true
-pass_filenames = false

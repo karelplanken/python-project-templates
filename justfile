@@ -52,48 +52,23 @@ check-spelling *paths=".":
 
 # Fast check of what you're about to commit - run this routinely.
 check-secrets:
-    gitleaks protect --staged --source . --verbose
+    uv run --frozen prek run betterleaks
 
 # Slower full commit-history audit - run occasionally, or before making the repo public.
 check-secrets-history:
-    gitleaks detect --source . --verbose
-
-# Catches drift between prek.toml's gitleaks pin and the installed binary.
-check-versions-sync:
-    #!/usr/bin/env -S uv run --frozen python3
-    import subprocess
-    import sys
-    import tomllib
-    from pathlib import Path
-
-    config = tomllib.loads(Path("prek.toml").read_text())
-    pin = next(
-        repo["rev"].lstrip("v")
-        for repo in config["repos"]
-        if repo.get("repo", "").endswith("gitleaks/gitleaks")
-    )
-
-    installed = subprocess.run(
-        ["gitleaks", "version"], capture_output=True, text=True, check=True,
-    ).stdout.strip().lstrip("v")
-
-    if installed != pin:
-        print(f"Version drift: gitleaks installed {installed}, prek.toml pins {pin}")
-        sys.exit(1)
-
-    print("gitleaks version matches its prek.toml pin.")
+    uv run --frozen prek run betterleaks-history --hook-stage manual
 
 # Test --------------------------------------------------------------------------------
 test target="":
     uv run --frozen pytest {{ target }} --cov --cov-report=term-missing
 
 # Convenience bundle — no tests, there's no tests/ dir at repo root yet.
-check-no-test *paths=".": (check-ruff paths) (check-format paths) (check-types paths) (check-complexity paths) (check-spelling paths) check-versions-sync check-shared-drift
-    @echo "format + types + complexity + spelling + version-sync + shared-drift OK"
+check-no-test *paths=".": (check-ruff paths) (check-format paths) (check-types paths) (check-complexity paths) (check-spelling paths) check-shared-drift
+    @echo "format + types + complexity + spelling + shared-drift OK"
 
 # Convenience bundle: what you'd run before committing.
-check *paths=".": (check-ruff paths) (check-format paths) (check-types paths) (check-complexity paths) (check-spelling paths) check-versions-sync check-shared-drift (test paths)
-    @echo "format + types + complexity + spelling + version-sync + shared-drift + tests OK"
+check *paths=".": (check-ruff paths) (check-format paths) (check-types paths) (check-complexity paths) (check-spelling paths) check-shared-drift (test paths)
+    @echo "format + types + complexity + spelling + shared-drift + tests OK"
 
 # Repo-specific commands ----------------------------------------------------------------
 
