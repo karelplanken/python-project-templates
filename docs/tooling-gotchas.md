@@ -1,10 +1,10 @@
 # Python tooling gotchas
 
 General know-how about uv, prek, ruff, mypy, Pylance, pytest and git,
-collected while moving pourbaix onto the `app` shape (2026-10/11). None of
-it is specific to that project: it applies to any project made from these
-templates. Checked on 2026-11-24 with ruff 0.16.5, mypy 2.3.1, prek
-0.5.0 and uv 0.13.9.
+collected while moving an existing project onto the `app` shape
+(2026-10/11). None of it is specific to that project: it applies to any
+project made from these templates. Checked on 2026-11-24 with ruff
+0.16.5, mypy 2.3.1, prek 0.5.0 and uv 0.13.9.
 
 ## prek hooks
 
