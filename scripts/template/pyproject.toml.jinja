@@ -117,14 +117,25 @@ strict = true
 max-complexity-allowed = 15
 
 # pytest / coverage -------------------------------------------------------------------
-# --cov-fail-under is a starting point, not a mandate — adjust per project.
 # No src/{{ project_slug }}/ package to target, so --cov covers the whole repo.
 # pythonpath puts the repo root on sys.path so tests/ can `from shared.helpers
 # import ...` without an __init__.py-driven rootdir climb.
+# --doctest-modules also runs the examples in docstrings. It imports every
+# script to find them, so keep each script's work behind its
+# `if __name__ == '__main__':` guard, or running the tests runs the script.
 [tool.pytest.ini_options]
-testpaths = ["tests/"]
+testpaths = ["."]
 pythonpath = ["."]
-addopts = "--cov=. --cov-report=term-missing --cov-fail-under=80"
+addopts = "--doctest-modules --cov=. --cov-report=term-missing"
+
+# fail_under is a starting point, not a mandate — adjust per project.
+# Tests never run a module's `if __name__ == '__main__':` block, so it doesn't
+# count against coverage. (The dots are regex wildcards: either quote style.)
+[tool.coverage.report]
+fail_under = 80
+exclude_also = [
+    'if __name__ == .__main__.:',
+]
 
 # codespell ---------------------------------------------------------------------------
 [tool.codespell]

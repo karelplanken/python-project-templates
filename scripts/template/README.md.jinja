@@ -28,6 +28,11 @@ Keep this the exception, not the default: business logic worth testing
 should stay reachable from the shared dev venv (see `shared/`), which a
 PEP 723 script's isolated environment won't have.
 
+`just test` imports every script to collect its doctests, and stops with
+an import error on one whose dependencies are only in its PEP 723 block.
+Exclude it in `pyproject.toml`: add `--ignore=some_script.py` to pytest's
+`addopts`.
+
 ## Setup
 
 ```
@@ -108,7 +113,7 @@ just check-complexity # complexipy
 just check-spelling      # codespell
 just check-secrets       # betterleaks, staged changes only — run before committing
 just check-secrets-history # betterleaks, every commit in the git history
-just test                # pytest + coverage
+just test                # pytest (tests + doctests) + coverage
 just check               # format + types + complexity + spelling + test bundle
 ```
 

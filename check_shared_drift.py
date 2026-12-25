@@ -33,6 +33,7 @@ INVARIANT_TOML_SECTIONS = [
     '[tool.ruff.lint.isort]',
     '[tool.ruff.format]',
     '[tool.complexipy]',
+    '[tool.coverage.report]',
     '[tool.codespell]',
 ]
 
