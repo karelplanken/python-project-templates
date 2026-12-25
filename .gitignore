@@ -218,3 +218,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local planning notes: they name private repos. Not in git, so not backed up.
+/TODO.md
