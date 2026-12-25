@@ -65,3 +65,11 @@ def test_doctests_and_main_guard_are_configured(rendered: Path) -> None:
     assert config['coverage']['report']['exclude_also'] == [
         'if __name__ == .__main__.:'
     ]
+
+
+def test_dev_commands_comments_are_aligned(rendered: Path) -> None:
+    """The README's "Dev commands" comments all start in the same column."""
+    readme = (rendered / 'README.md').read_text()
+    block = readme.split('## Dev commands')[1].split('```')[1]
+    columns = {line.index(' # ') for line in block.strip().splitlines()}
+    assert len(columns) == 1

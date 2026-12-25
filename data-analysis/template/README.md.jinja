@@ -124,17 +124,17 @@ on the remote yet (`origin/HEAD..HEAD`), so a bad commit already on
 ## Dev commands
 
 ```
-just format           # ruff check --fix + ruff format (covers notebooks/ too)
-just check-format     # ruff format --check (non-mutating)
-just check-types      # mypy (notebooks/data/reports excluded, see pyproject.toml)
-just check-complexity # complexipy
-just check-spelling      # codespell
-just check-secrets       # betterleaks, staged changes only — run before committing
-just check-secrets-history # betterleaks, every commit in the git history
-just clean-notebooks     # strip notebook outputs/execution counts
-{% if notebook_runtime in ("jupyterlab", "both") %}just lab                 # launch JupyterLab (ruff wired in as LSP)
-{% endif %}just test                # pytest (tests + doctests) + coverage
-just check               # format + types + complexity + spelling + test bundle
+just format                 # ruff check --fix + ruff format (covers notebooks/ too)
+just check-format           # ruff format --check (non-mutating)
+just check-types            # mypy (notebooks/data/reports excluded, see pyproject.toml)
+just check-complexity       # complexipy
+just check-spelling         # codespell
+just check-secrets          # betterleaks, staged changes only — run before committing
+just check-secrets-history  # betterleaks, every commit in the git history
+just clean-notebooks        # strip notebook outputs/execution counts
+{% if notebook_runtime in ("jupyterlab", "both") %}just lab                    # launch JupyterLab (ruff wired in as LSP)
+{% endif %}just test                   # pytest (tests + doctests) + coverage
+just check                  # format + types + complexity + spelling + test bundle
 ```
 
 `check-secrets` is deliberately not part of the `just check` bundle — it
