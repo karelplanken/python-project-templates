@@ -43,9 +43,8 @@ my-lib/
 
 Same skeleton as a library, plus an entry point — for anything with a
 runtime entry point that isn't meant to be `import`ed elsewhere (CLI tools,
-but also GUI apps: tkinter, pygame, etc.). Matches `fb-fcc-dcc` /
-`fcc-dcc-tool` shape, and also the shape of a repo like `oop-irv-kalb`'s
-individual chapters (see #5 for the multi-chapter case).
+but also GUI apps: tkinter, pygame, etc.). Also fits a single chapter of a
+book study repo (see #5 for the multi-chapter case).
 
 ```
 my-app/
@@ -238,10 +237,9 @@ my-project/
     somewhere (file, DB, report).
   - **Book/tutorial study repo** (e.g. working through a book chapter by
     chapter, each chapter its own runnable unit with its own
-    `[project.scripts]` entry point, sharing one venv/lockfile — the shape
-    `oop-irv-kalb` already uses). No E/T/L convention applies; a unit here
-    is just "chapter N's code," e.g. `main.py` plus whatever supporting
-    modules that chapter needs.
+    `[project.scripts]` entry point, sharing one venv/lockfile). No E/T/L
+    convention applies; a unit here is just "chapter N's code," e.g.
+    `main.py` plus whatever supporting modules that chapter needs.
 - Overlaps loosely with the CLI template's commands/core split; the
   differentiator is that each unit is independent enough to be added,
   removed, or run on its own, rather than being a subcommand of one
@@ -251,9 +249,10 @@ my-project/
 
 ## 6. Single-file Script / Script Collection
 
-Deliberately *not* src-layout. For fCC-style daily challenges or any script
-meant to run standalone. Kept as a template mainly because the fCC repo is a
-real, if outlier, use case — not because the pattern generalizes widely yet.
+Deliberately *not* src-layout. For daily coding challenges or any script
+meant to run standalone. Kept as a template mainly because a collection of
+coding challenges is a real, if outlier, use case — not because the pattern
+generalizes widely yet.
 
 ```
 my-scripts/
@@ -266,7 +265,7 @@ my-scripts/
 ```
 
 - **Settled (2026-08-23): `shared/` is the default**, not per-script
-  duplication. The `fcc-coding-challenges` repo's current per-script
+  duplication. In the challenge collection behind this shape, per-script
   duplication was an unexamined artifact of how the repo grew, not a
   deliberate choice — the template should default to `shared/` for
   helpers reused across scripts (e.g. common test scaffolding).
@@ -277,12 +276,12 @@ my-scripts/
   rejected: it splits the world in two (the dev venv pytest runs in vs.
   each script's own ephemeral PEP-723 env), which forces testable logic
   out of scripts and into `shared/` just to keep it reachable from tests —
-  disproportionate complexity for a use case (`fcc-coding-challenges`-style
-  daily exercises) that rarely needs script-specific third-party deps
-  anyway. PEP 723 inline metadata (`# /// script` block) stays available
-  as a **documented, optional** pattern in the README — for a genuinely
-  standalone one-off script meant to be copied elsewhere without the repo
-  — but the template doesn't structurally commit to it.
+  disproportionate complexity for a use case (daily coding exercises) that
+  rarely needs script-specific third-party deps anyway. PEP 723 inline
+  metadata (`# /// script` block) stays available as a **documented,
+  optional** pattern in the README — for a genuinely standalone one-off
+  script meant to be copied elsewhere without the repo — but the template
+  doesn't structurally commit to it.
 
 ---
 
@@ -308,16 +307,16 @@ my-workspace/
 - Only worth building once two+ packages need independent versioning.
 
 **Related but distinct pattern (not a uv workspace, not templated):**
-multi-target embedded projects like `pico-qty-expl` — separate on-device
-targets (e.g. Pico W, QT Py ESP32-S3) in one repo, each with its own
-`typings/` dir for IntelliSense, no `pyproject.toml`, no installable
-package, no shared Python code between targets:
+multi-target embedded projects — separate on-device targets (e.g. Pico W,
+QT Py ESP32-S3) in one repo, each with its own `typings/` dir for
+IntelliSense, no `pyproject.toml`, no installable package, no shared Python
+code between targets:
 
 ```
-pico-qty-expl/
+my-boards/
 ├── HANDOFF.md
 ├── README.md
-├── pico-qty-expl.code-workspace
+├── my-boards.code-workspace
 ├── pico-w/
 │   ├── sensor_test.py
 │   └── typings/
