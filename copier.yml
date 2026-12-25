@@ -4,17 +4,15 @@
 _subdirectory: "{{ project_shape }}/template"
 
 # .gitkeep files exist only so this repo's own git tracks otherwise-empty
-# dirs — not something a generated project should see. None of these paths
-# ships in any shape, so one list covers all of them. data-analysis's data/
-# and reports/figures/ .gitkeep files are deliberately absent: those dirs stay
-# empty/gitignored in the *generated* project too (see its .gitignore), so
-# their .gitkeep ships for real — it's the only thing that lets them survive
-# a clone.
+# dirs, so most aren't something a generated project should see. One list
+# covers all shapes. Two kinds ship for real, because without them the dir
+# never reaches the *generated* project's git either, and a clone lacks it:
+# - data-analysis's data/ and reports/figures/, which stay empty/gitignored
+#   (see its .gitignore), so they're deliberately absent here;
+# - tests/, which starts empty. Not on `copier update`, though: that would
+#   add a stray .gitkeep to projects that have tests by then.
 _exclude:
-  - "tests/.gitkeep"
-  - "tests/unit/.gitkeep"
-  - "tests/integration/.gitkeep"
-  - "tests/example_unit/.gitkeep"
+  - "{% if _copier_operation == 'update' %}tests/**/.gitkeep{% endif %}"
   - "static/.gitkeep"
   # data-analysis: the JupyterLab config and the `just lab` recipe only ship
   # when JupyterLab is used. A condition here rather than in the file name,

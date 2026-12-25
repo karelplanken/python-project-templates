@@ -133,7 +133,7 @@ just check-secrets       # betterleaks, staged changes only — run before commi
 just check-secrets-history # betterleaks, every commit in the git history
 just clean-notebooks     # strip notebook outputs/execution counts
 {% if notebook_runtime in ("jupyterlab", "both") %}just lab                 # launch JupyterLab (ruff wired in as LSP)
-{% endif %}just test                # pytest + coverage
+{% endif %}just test                # pytest (tests + doctests) + coverage
 just check               # format + types + complexity + spelling + test bundle
 ```
 
