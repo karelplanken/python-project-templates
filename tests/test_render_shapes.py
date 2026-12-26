@@ -4,6 +4,8 @@ These only show up in the rendered output: the answers file is written by
 copier, and which `.gitkeep` files ship depends on copier.yml's `_exclude`.
 """
 
+import subprocess  # ruff: ignore[suspicious-subprocess-import]
+import sys
 import tomllib
 import warnings
 from pathlib import Path
@@ -89,3 +91,15 @@ def test_every_push_runs_the_whole_check(rendered: Path) -> None:
 def test_new_project_has_a_test(rendered: Path) -> None:
     """A new project has a test, so `just check` passes on its first push."""
     assert list((rendered / 'tests').rglob('test_*.py'))
+
+
+def test_example_script_can_import_shared(rendered: Path) -> None:
+    """A script run by its path finds the `shared` folder next to it."""
+    script = rendered / 'scripts' / 'example_script.py'
+    if not script.exists():
+        pytest.skip('only the scripts shape has scripts/')
+    # Runs our own rendered example script, not untrusted input.
+    result = subprocess.run(  # ruff: ignore[subprocess-without-shell-equals-true]
+        [sys.executable, script], capture_output=True, text=True, check=True
+    )
+    assert result.stdout == 'Hello, render-test!\n'

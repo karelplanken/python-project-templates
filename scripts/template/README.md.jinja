@@ -4,9 +4,22 @@
 
 ## Layout
 
+```
+scripts/
+├── example_script.py   # one file per script
+└── shared/             # helpers used by several scripts
+tests/
+```
+
+Run a script with `uv run scripts/example_script.py`, from any folder in
+the project by its path. Python looks for imports in the folder the
+script is in, so `from shared.helpers import greet` works because
+`shared/` sits next to the scripts: keep it there. For the same reason,
+keep the scripts directly in `scripts/`, not in subfolders.
+
 Deliberately *not* src-layout — for one-off scripts (e.g. daily coding
 challenges) meant to run standalone, not an installable package.
-`shared/` is the default for helpers reused across scripts (test
+`scripts/shared/` is the default for helpers reused across scripts (test
 scaffolding, common logic) — not per-script duplication. One shared
 `pyproject.toml`/lockfile/venv, mechanically identical to every other
 template in this family, so testing stays simple: `tests/` runs in the
@@ -22,15 +35,15 @@ add an inline metadata block instead of a shared dependency:
 # ///
 ```
 
-Then `uv run some_script.py` handles that script's own isolated
+Then `uv run scripts/some_script.py` handles that script's own isolated
 environment on the fly — no `pyproject.toml` involved for that script.
 Keep this the exception, not the default: business logic worth testing
-should stay reachable from the shared dev venv (see `shared/`), which a
+should stay reachable from the shared dev venv (see `scripts/shared/`), which a
 PEP 723 script's isolated environment won't have.
 
 `just test` imports every script to collect its doctests, and stops with
 an import error on one whose dependencies are only in its PEP 723 block.
-Exclude it in `pyproject.toml`: add `--ignore=some_script.py` to pytest's
+Exclude it in `pyproject.toml`: add `--ignore=scripts/some_script.py` to pytest's
 `addopts`.
 
 ## Setup

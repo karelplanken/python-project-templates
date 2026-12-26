@@ -30,7 +30,7 @@ inside a shape. Pick the one that matches what you're building:
 | Web Application | `web-app/` | A running server — FastAPI, Flask, or Dash. Framework-agnostic; README documents all three. |
 | Data Analysis/Research | `data-analysis/` | Notebook-driven exploration: `data/`, `notebooks/`, `reports/figures/`, plus a `src/` package for anything promoted out of a notebook. Prompts for a notebook runtime (VS Code/ipykernel, JupyterLab, both, or none). |
 | Multi-subpackage Project | `multi-subpackage/` | One package, N independent self-contained units sharing a lockfile — a production pipeline (extract/transform/load per unit) or a book/tutorial study repo (one unit per chapter) are both this shape. |
-| Single-file Script/Collection | `scripts/` | Flat, not src-layout — standalone scripts (e.g. daily coding challenges) sharing one `shared/` helpers module. |
+| Single-file Script/Collection | `scripts/` | Not src-layout — standalone scripts (e.g. daily coding challenges) in `scripts/`, sharing one `scripts/shared/` helpers module. |
 
 A seventh shape, a `uv` workspace monorepo, is deliberately **not**
 templated here — see `python-project-structures.md` in this repo for why,

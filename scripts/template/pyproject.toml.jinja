@@ -31,6 +31,8 @@ package = false
 
 # Ruff (lint + format) — ported 1:1 from your global ruff.toml ------------------------
 [tool.ruff]
+# Where `shared` lives, so its imports are sorted as first-party.
+src = ["scripts"]
 exclude = [
     ".bzr",
     ".direnv",
@@ -83,8 +85,10 @@ dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 # pytest style: bare assert, literal expected values, and no __init__.py
 # (pytest imports test files by path).
 "tests/**" = ["INP001", "PLR2004", "S101"]
-# Top-level scripts print their output; shared/ is a library and must not.
-"!shared/**" = ["T201"]
+# Scripts are run by path, so scripts/ itself needs no __init__.py.
+"scripts/**" = ["INP001"]
+# Scripts print their output; scripts/shared/ is a library and must not.
+"!scripts/shared/**" = ["T201"]
 
 [tool.ruff.lint.pydocstyle]
 # Also silently disables rules that conflict with "google" (e.g. D413).
@@ -105,6 +109,8 @@ docstring-code-line-length = "dynamic"
 # mypy (type checking) ----------------------------------------------------------------
 [tool.mypy]
 strict = true
+# Lets tests/ import from scripts/, also when checking a single file.
+mypy_path = "scripts"
 # Uncomment if you want file/module targeting instead of passing paths on the CLI:
 # files = ["challenges"]
 
@@ -112,21 +118,25 @@ strict = true
 # for a specific area, e.g.:
 # disallow_untyped_defs = false
 
+# pyright / Pylance (editor type checking) --------------------------------------------
+[tool.pyright]
+# Lets the editor resolve imports from scripts/ in tests/.
+extraPaths = ["scripts"]
+
 # complexipy (cognitive complexity) ---------------------------------------------------
 [tool.complexipy]
 max-complexity-allowed = 15
 
 # pytest / coverage -------------------------------------------------------------------
-# No src/{{ project_slug }}/ package to target, so --cov covers the whole repo.
-# pythonpath puts the repo root on sys.path so tests/ can `from shared.helpers
-# import ...` without an __init__.py-driven rootdir climb.
+# pythonpath puts scripts/ on sys.path, as running a script does, so tests/
+# can `import example_script` and `from shared.helpers import ...`.
 # --doctest-modules also runs the examples in docstrings. It imports every
 # script to find them, so keep each script's work behind its
 # `if __name__ == '__main__':` guard, or running the tests runs the script.
 [tool.pytest.ini_options]
-testpaths = ["."]
-pythonpath = ["."]
-addopts = "--doctest-modules --cov=. --cov-report=term-missing"
+testpaths = ["tests/", "scripts/"]
+pythonpath = ["scripts"]
+addopts = "--doctest-modules --cov=scripts --cov-report=term-missing"
 
 # fail_under is a starting point, not a mandate — adjust per project.
 # Tests never run a module's `if __name__ == '__main__':` block, so it doesn't

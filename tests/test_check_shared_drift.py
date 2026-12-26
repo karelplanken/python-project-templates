@@ -208,6 +208,18 @@ def test_check_pyproject_flags_missing_and_differing_sections(tmp_path: Path) ->
     assert any("section '[tool.codespell]' differs" in p for p in problems)
 
 
+def test_check_pyproject_allows_only_the_listed_lines_of_a_shape(
+    tmp_path: Path,
+) -> None:
+    """`scripts` may add its `src` line to [tool.ruff], other shapes may not."""
+    pyproject = '[tool.ruff]\nsrc = ["scripts"]\nline-length = 88\n'
+    reference = {'[tool.ruff]': '[tool.ruff]\nline-length = 88'}
+    scripts = _make_shape(tmp_path, 'scripts', pyproject=pyproject)
+    other = _make_shape(tmp_path, 'other', pyproject=pyproject)
+    assert csd.check_pyproject([scripts], reference) == []
+    assert len(csd.check_pyproject([other], reference)) == 1
+
+
 def test_checks_skip_the_reference_shape_itself(tmp_path: Path) -> None:
     """A shape named like REFERENCE_SHAPE is never checked against itself."""
     reference_shape = tmp_path / csd.REFERENCE_SHAPE

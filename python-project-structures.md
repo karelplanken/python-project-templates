@@ -257,12 +257,18 @@ generalizes widely yet.
 ```
 my-scripts/
 ├── pyproject.toml
-├── shared/
-│   └── helpers.py
-├── challenge_042.py
-├── challenge_043.py
+├── scripts/
+│   ├── challenge_042.py
+│   ├── challenge_043.py
+│   └── shared/
+│       └── helpers.py
 └── tests/
 ```
+
+- **Settled (2026-12-26): the scripts live in `scripts/`,** so they don't
+  mix with the config files in the root. `shared/` moved along: Python
+  puts the folder of the script it runs on `sys.path`, not the project
+  root, so next to `scripts/` it couldn't be imported.
 
 - **Settled (2026-08-23): `shared/` is the default**, not per-script
   duplication. In the challenge collection behind this shape, per-script
@@ -342,5 +348,5 @@ scaffolding itself.
 | Web Application (FastAPI/Flask/Dash) | src-layout | api/ vs services/ vs models/; Dash uses assets/ + pages/ instead of static/ + api/ |
 | Data Analysis/Research | src-layout + data/ + notebooks/ | data/raw read-only |
 | Multi-subpackage Project | src-layout + units/ + optional configs/ | N independent units, extensible; flavors: pipeline (E/T/L convention) or book/tutorial study repo |
-| Single-file Script/Collection | flat, no src/ | shared/ for helpers |
+| Single-file Script/Collection | scripts/, no src/ | scripts/shared/ for helpers |
 | Monorepo/Multi-package Workspace | *(description only, not templated)* | uv workspace; embedded multi-target noted separately |
