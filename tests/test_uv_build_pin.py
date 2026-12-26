@@ -14,7 +14,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).parent.parent
 PIN_RE = re.compile(r'"uv_build>=(?P<lower>[\d.]+),<(?P<upper>[\d.]+)"')
-# Every shape with a build backend; `scripts` is flat and has none.
+# Every shape with a build backend; `scripts` has no package and no backend.
 SHAPES_WITH_BACKEND = {'app', 'data-analysis', 'library', 'multi-subpackage', 'web-app'}
 
 

@@ -37,6 +37,14 @@ INVARIANT_TOML_SECTIONS = [
     '[tool.codespell]',
 ]
 
+# Lines a shape needs inside an invariant section, dropped before comparing.
+SHAPE_SECTION_LINES = {
+    ('scripts', '[tool.ruff]'): (
+        '# Where `shared` lives, so its imports are sorted as first-party.',
+        'src = ["scripts"]',
+    ),
+}
+
 RECIPE_HEADER_RE = re.compile(r'^([a-zA-Z_][\w-]*)\b[^:]*:')
 HOOK_BLOCK_RE = re.compile(
     r'\[\[repos\.hooks\]\](.*?)(?=\[\[repos\.hooks\]\]|\Z)', re.DOTALL
@@ -127,6 +135,15 @@ def parse_toml_sections(text: str, names: list[str]) -> dict[str, str]:
     return sections
 
 
+def without_lines(text: str, dropped: tuple[str, ...]) -> str:
+    """Remove every line that equals one of the dropped ones.
+
+    Returns:
+        The remaining text.
+    """
+    return '\n'.join(line for line in text.splitlines() if line not in dropped)
+
+
 def check_justfiles(shapes: list[Path], reference: dict[str, list[str]]) -> list[str]:
     """Flag any shape justfile missing (or disagreeing with) a reference recipe.
 
@@ -197,11 +214,12 @@ def check_pyproject(shapes: list[Path], reference: dict[str, str]) -> list[str]:
             continue
         sections = parse_toml_sections(pyproject.read_text(), INVARIANT_TOML_SECTIONS)
         for name, body in reference.items():
+            own_lines = SHAPE_SECTION_LINES.get((shape.name, name), ())
             if name not in sections:
                 problems.append(
                     f"{shape.name}/pyproject.toml.jinja: missing section '{name}'"
                 )
-            elif sections[name] != body:
+            elif without_lines(sections[name], own_lines) != body:
                 problems.append(
                     f"{shape.name}/pyproject.toml.jinja: section '{name}' "
                     f'differs from {REFERENCE_SHAPE}'
