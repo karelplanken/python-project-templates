@@ -13,12 +13,16 @@ project made from these templates. Checked on 2026-11-24 with ruff
   are limited, so a push can fail on the same checks as a commit, and
   each commit runs the checks twice (pre-commit and commit-msg). A
   top-level `default_stages` sets the stages for every hook without its
-  own; since `v2.2.1` the templates use `["pre-commit", "pre-push"]`. Since `v2.1.0` the
-  templates limit the hooks that edit files to `pre-commit`; the checks
-  still run on `pre-push` too. Since `v2.2.0` each fixer that has a
-  check mode also has a pre-push twin that only checks: `check-ruff`
-  and `check-format` for `ruff-format`, `check-notebooks` for
-  `clean-notebooks`.
+  own; since `v2.2.1` the templates use `["pre-commit", "pre-push"]`.
+  Since `v2.1.0` the templates limit the hooks that edit files to
+  `pre-commit`. Since `v3.2.0` one pre-push hook, `check`, runs the whole
+  `just check` bundle; only `clean-notebooks` keeps a pre-push twin of its
+  own, `check-notebooks`.
+- **A hook with `types` or `files` is skipped when no pushed file
+  matches.** Stricter ruff rules in `pyproject.toml` can fail on every
+  `.py` file, but a push with only that change shows "(no files to
+  check) Skipped". The `check` hook sets `always_run = true` and
+  `pass_filenames = false` to avoid this.
 - **Hooks that fix files change them even when they fail.** For example
   `ruff check --fix` (in `just format`), `pretty-format-json --autofix`
   and `end-of-file-fixer`. After a rejected commit, check `git status` and

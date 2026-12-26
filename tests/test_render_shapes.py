@@ -73,3 +73,19 @@ def test_dev_commands_comments_are_aligned(rendered: Path) -> None:
     block = readme.split('## Dev commands')[1].split('```')[1]
     columns = {line.index(' # ') for line in block.strip().splitlines()}
     assert len(columns) == 1
+
+
+def test_every_push_runs_the_whole_check(rendered: Path) -> None:
+    """The `check` hook runs on each push, whichever files changed."""
+    config = tomllib.loads((rendered / 'prek.toml').read_text())
+    local = next(r for r in config['repos'] if r['repo'] == 'local')
+    hook = next(h for h in local['hooks'] if h['id'] == 'check')
+    assert hook['entry'] == 'just check'
+    assert hook['stages'] == ['pre-push']
+    assert hook['always_run'] is True
+    assert hook['pass_filenames'] is False
+
+
+def test_new_project_has_a_test(rendered: Path) -> None:
+    """A new project has a test, so `just check` passes on its first push."""
+    assert list((rendered / 'tests').rglob('test_*.py'))
