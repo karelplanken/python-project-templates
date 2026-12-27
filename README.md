@@ -141,6 +141,41 @@ Commit the update on its own, so it stays separate from any code fixes it
 makes necessary: `chore: update to template vX.Y.Z`, with a body saying
 what the release brought in when that isn't obvious from the version.
 
+### Updating tools and Python
+
+`copier update` brings in template changes, not newer tool versions: those
+are pinned per project in `uv.lock`.
+
+| What | How | Where |
+|---|---|---|
+| ruff, mypy, pytest, prek and the other dev tools | `just upgrade`, then `just check` | each project |
+| betterleaks and the `pre-commit-hooks` file checks | bump `rev` in every shape's `prek.toml.jinja`, release, then `copier update` | this template |
+| Python patch releases (3.14.x) | `uv python upgrade 3.14` | once per computer |
+| Python minor version (3.14 → 3.15) | see below | each project |
+| uv | `uv self update` | once per computer |
+| copier and just | `uv tool upgrade --all` | once per computer |
+
+Commit a tool upgrade on its own: ruff selects `ALL`, so a new version can
+bring new rules that flag existing code. `uv tree --outdated -d1
+--all-groups` lists what `just upgrade` would change.
+
+To move a project to a newer Python, from a clean git working tree:
+
+```bash
+copier update --trust --skip-answered -d python_version=3.15
+uv python pin 3.15    # only if the project has a .python-version file
+just upgrade
+just check
+```
+
+This changes the recorded answer, `requires-python` and ruff's
+`target-version`. If `.python-version` still names the old version, `uv`
+stops with an error. The default for new projects is `python_version` in
+`copier.yml`.
+
+`requires-python` is a minimum: without a `.python-version` file, `uv` may
+create a new venv with a newer Python that's already installed.
+
 ### Linking an older project
 
 Projects generated before the root template existed (2026-10) have no
