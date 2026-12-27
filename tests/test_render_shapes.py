@@ -60,10 +60,11 @@ def test_tests_dir_holds_a_file(rendered: Path) -> None:
     assert any(p.is_file() for p in (rendered / 'tests').rglob('*'))
 
 
-def test_doctests_and_main_guard_are_configured(rendered: Path) -> None:
-    """Pytest runs doctests and coverage skips the `__main__` block."""
+def test_doctests_and_coverage_are_configured(rendered: Path) -> None:
+    """Pytest runs doctests; coverage skips tests and `__main__` blocks."""
     config = tomllib.loads((rendered / 'pyproject.toml').read_text())['tool']
     assert '--doctest-modules' in config['pytest']['ini_options']['addopts']
+    assert config['coverage']['run']['omit'] == ['tests/*']
     assert config['coverage']['report']['exclude_also'] == [
         'if __name__ == .__main__.:'
     ]
